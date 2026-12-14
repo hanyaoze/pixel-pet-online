@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>像素猫猫桌宠</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <h1>🐱 像素猫猫桌宠</h1>
+  <a class="btn" id="downloadBtn" href="https://gitee.com/hanyaoze/pixel-pet/releases" target="_blank" rel="noopener">📦 下载桌面版</a>
+  <div class="clock" id="clock">--:--:--</div>
+</header>
+
+<main class="layout">
+  <section class="stage-wrap card">
+    <div class="stage" id="stage">
+      <canvas id="petCanvas" width="160" height="160"></canvas>
+      <div class="bubble" id="petBubble"></div>
+    </div>
+    <div class="pet-name" id="petNameLabel">小橘 · Lv.1</div>
+    <div class="status-bars">
+      <div class="bar-row"><span>🍖 饱食</span><div class="bar"><div class="bar-fill hunger" id="barHunger"></div></div><b id="valHunger">0</b></div>
+      <div class="bar-row"><span>🛁 清洁</span><div class="bar"><div class="bar-fill clean" id="barClean"></div></div><b id="valClean">0</b></div>
+      <div class="bar-row"><span>😊 心情</span><div class="bar"><div class="bar-fill mood" id="barMood"></div></div><b id="valMood">0</b></div>
+      <div class="bar-row"><span>⚡ 精力</span><div class="bar"><div class="bar-fill energy" id="barEnergy"></div></div><b id="valEnergy">0</b></div>
+      <div class="bar-row"><span>❤️ 亲密</span><div class="bar"><div class="bar-fill love" id="barLove"></div></div><b id="valLove">0</b></div>
+      <div class="bar-row"><span>⬆ 升级</span><div class="bar"><div class="bar-fill exp" id="barExp"></div></div><b id="valExp">0%</b></div>
+    </div>
+    <div class="actions">
+      <button class="btn" data-act="feed">🍖 喂食</button>
+      <button class="btn" data-act="bath">🛁 洗澡</button>
+      <button class="btn" data-act="play">🎾 玩耍</button>
+      <button class="btn" data-act="pet">🤚 摸摸</button>
+    </div>
+    <p class="tip">互动只增加亲密度与心情；升级靠每日健康打卡喵！</p>
+  </section>
+
+  <section class="side">
+    <div class="card health-card">
+      <h2>📋 每日健康打卡</h2>
+      <div class="health-status" id="healthStatus">加载中…</div>
+      <div class="actions">
+        <button class="btn" id="healthStartBtn">开始打卡</button>
+      </div>
+      <label class="switch-row"><input type="checkbox" id="eyeMusicToggle" checked> 🎵 护眼音乐（连续用眼提醒）</label>
+      <div class="eye-duration-row">
+        <span>⏲ 提醒时长：</span>
+        <input type="number" id="eyeH" min="0" max="23" value="0"> 时
+        <input type="number" id="eyeM" min="0" max="59" value="40"> 分
+        <input type="number" id="eyeS" min="0" max="59" value="0"> 秒
+        <button class="btn" id="eyeSaveBtn">保存</button>
+      </div>
+    </div>
+
+    <div class="card chat-card">
+      <h2>💬 和猫猫聊天</h2>
+      <div class="chat-log" id="chatLog"></div>
+      <form id="chatForm" class="chat-form">
+        <input id="chatInput" type="text" maxlength="200" placeholder="说点什么吧…" autocomplete="off">
+        <button class="btn" type="submit">发送</button>
+        <button class="btn btn-ghost" type="button" id="chatSettingsBtn">⚙</button>
+      </form>
+    </div>
+
+    <div class="card pomodoro-card">
+      <h2>🍅 番茄钟</h2>
+      <div class="pomodoro-display" id="pomoDisplay">25:00</div>
+      <div class="pomodoro-mode" id="pomoMode">专注模式（25 分钟）</div>
+      <div class="pomo-config">
+        <label for="pomoMinutes">专注时长：</label>
+        <select id="pomoMinutes" class="pomo-select">
+          <option value="10">10 分钟</option>
+          <option value="15">15 分钟</option>
+          <option value="25" selected>25 分钟</option>
+          <option value="40">40 分钟</option>
+          <option value="60">60 分钟</option>
+        </select>
+      </div>
+      <div class="actions">
+        <button class="btn" id="pomoStart">▶ 开始</button>
+        <button class="btn" id="pomoReset">↺ 重置</button>
+      </div>
+      <p class="tip">完成专注按时长加分（每日上限 +0.3 级）</p>
+    </div>
+
+    <div class="card todo-card">
+      <h2>📝 待办清单</h2>
+      <form id="todoForm" class="todo-form">
+        <input id="todoInput" type="text" maxlength="100" placeholder="添加待办…" autocomplete="off">
+        <button class="btn" type="submit">添加</button>
+      </form>
+      <ul class="todo-list" id="todoList"></ul>
+      <p class="tip">每个任务首次完成 +0.02 级（每日最多 10 个加分）</p>
+    </div>
+
+    <div class="card widget-card">
+      <h2>🌤 天气</h2>
+      <div class="weather" id="weatherBox">加载中…</div>
+      <h2>📰 今日资讯</h2>
+      <ul class="news" id="newsBox">加载中…</ul>
+    </div>
+  </section>
+</main>
+
+<div class="modal hidden" id="settingsModal">
+  <div class="modal-box card">
+    <h2>⚙ AI 设置</h2>
+    <label>API 地址<input id="setApiUrl" type="text" placeholder="https://api.modelarts-maas.com/v2/chat/completions"></label>
+    <label>API Key<input id="setApiKey" type="password" placeholder="自定义 Key（可选，仅保存在本地浏览器）"></label>
+    <label>模型名称<input id="setModel" type="text" placeholder="deepseek-v4.1-flash-1017"></label>
+    <div class="preset-row">
+      <button class="btn btn-ghost" type="button" id="presetHuawei">一键填入华为云 MaaS 端点</button>
+    </div>
+    <p class="hint">在线版默认使用本地规则引擎陪聊，无需联网即可对话。如需接入 AI 模型，可在此填写自己的 API 地址与 Key（仅保存在当前浏览器，不会上传）。注意：浏览器直连模型服务可能受跨域（CORS）限制，以实际可用性为准。</p>
+    <div class="actions">
+      <button class="btn" id="settingsSave">保存</button>
+      <button class="btn btn-ghost" id="settingsCancel">取消</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="js/store.js"></script>
+<script src="js/pet.js"></script>
+<script src="js/eye-care.js"></script>
+<script src="js/pomodoro.js"></script>
+<script src="js/widgets.js"></script>
+<script src="js/chat.js"></script>
+<script src="js/health.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
