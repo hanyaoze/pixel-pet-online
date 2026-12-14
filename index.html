@@ -113,7 +113,7 @@
     <div class="preset-row">
       <button class="btn btn-ghost" type="button" id="presetHuawei">一键填入华为云 MaaS 端点</button>
     </div>
-    <p class="hint">在线版默认使用本地规则引擎陪聊，无需联网即可对话。如需接入 AI 模型，可在此填写自己的 API 地址与 Key（仅保存在当前浏览器，不会上传）。注意：浏览器直连模型服务可能受跨域（CORS）限制，以实际可用性为准。</p>
+    <p class="hint">在线版没有后端代理，默认使用本地规则引擎陪聊。想要真正的 AI 对话，请在上方填写自己的 API 地址与 Key，保存后会自动由浏览器直连大模型（华为云 MaaS 端点已支持跨域，无需任何后端）。Key 只保存在当前浏览器，不会上传。</p>
     <div class="actions">
       <button class="btn" id="settingsSave">保存</button>
       <button class="btn btn-ghost" id="settingsCancel">取消</button>

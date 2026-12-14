@@ -107,26 +107,55 @@
     appendMsg('user', message);
     input.value = '';
     const petName = window.Store ? window.Store.get().name : '小橘';
-    const reqOpts = {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        message,
-        petName,
-        apiUrl: aiConfig.apiUrl,
-        apiKey: aiConfig.apiKey,
-        model: aiConfig.model
-      })
-    };
     showThinking();
     const t0 = Date.now();
     let data = null;
-    try {
-      const res = await fetchTimeout('/api/chat', reqOpts, 30000);
-      data = await res.json();
-    } catch (e) {
-      data = null;
+
+    // 在线版没有后端代理；若用户已配置自己的 API Key，则由浏览器直连大模型
+    if (aiConfig.apiKey && aiConfig.apiUrl) {
+      try {
+        const payload = JSON.stringify({
+          model: aiConfig.model || 'deepseek-v4.1-flash-1017',
+          messages: [
+            { role: 'system', content: `你是用户的像素风桌宠猫咪「${petName}」，语气可爱俏皮，回答简短，多用"喵"。` },
+            { role: 'user', content: String(message).slice(0, 500) }
+          ],
+          max_tokens: 300
+        });
+        const res = await fetchTimeout(aiConfig.apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + aiConfig.apiKey },
+          body: payload
+        }, 30000);
+        const j = await res.json();
+        if (!res.ok) throw new Error((j.error && j.error.message) || ('HTTP ' + res.status));
+        const m = j.choices && j.choices[0] && j.choices[0].message;
+        const text = m && (m.content || m.reasoning_content);
+        if (!text) throw new Error('empty response');
+        data = { reply: String(text).trim(), source: 'llm' };
+      } catch (e) {
+        data = { reply: localChat(message), source: 'local', llmError: String(e.message || e) };
+      }
+    } else {
+      const reqOpts = {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message,
+          petName,
+          apiUrl: aiConfig.apiUrl,
+          apiKey: aiConfig.apiKey,
+          model: aiConfig.model
+        })
+      };
+      try {
+        const res = await fetchTimeout('/api/chat', reqOpts, 30000);
+        data = await res.json();
+      } catch (e) {
+        data = null;
+      }
     }
+
     const elapsed = ((Date.now() - t0) / 1000).toFixed(1);
     removeThinking();
     if (data && data.reply) {
